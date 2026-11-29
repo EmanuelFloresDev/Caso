@@ -1,6 +1,7 @@
 package emanuel.flores.lizarbe.proyect;
 
 import emanuel.flores.lizarbe.proyect.view.CasoView;
+// Si creas otra vista, impórtala aquí: import emanuel.flores.lizarbe.proyect.view.ClienteView;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -13,60 +14,63 @@ import javafx.stage.Stage;
 
 public class ProyectAplication extends Application {
 
-    // Contenedor accesible desde toda la clase para cambiar la vista central dinámicamente
+    // Contenedor base: divide la pantalla en Izquierda (Menú) y Centro (Vistas)
     private BorderPane root;
 
-    /*** Punto de entrada gráfico de JavaFX (se ejecuta automáticamente tras llamar a launch()).*/
     @Override
     public void start(Stage stage) {
         root = new BorderPane();
 
-        // Armamos la distribución inicial: menú fijo a la izquierda y bienvenida al centro
+        // Carga el menú fijo a la izquierda y la portada en el centro
         root.setLeft(crearMenuLateral());
         root.setCenter(crearVistaInicio());
 
-        // Creamos la escena (contenido + dimensiones) y la montamos en la ventana (Stage)
+        // Configura tamaño, título y muestra la ventana
         Scene scene = new Scene(root, 950, 600);
-        stage.setTitle("MI SISTEMA - Hackathon"); // Cambiar según el caso asignado
+        stage.setTitle("MI SISTEMA - Hackathon"); // <-- Cambia el título según el tema
         stage.setScene(scene);
         stage.show();
     }
 
-    /*** Construye el panel lateral izquierdo (sidebar) con el título y los botones de navegación.*/
     private VBox crearMenuLateral() {
-        VBox menu = new VBox(15); // 15px de separación vertical entre elementos
-        menu.setPadding(new Insets(25, 15, 25, 15)); // Márgenes internos: arriba, derecha, abajo, izquierda
+        VBox menu = new VBox(15); // 15px de espacio vertical entre botones
+        menu.setPadding(new Insets(25, 15, 25, 15));
         menu.setPrefWidth(210);
         menu.setStyle("-fx-background-color: #1558d6;");
 
-        Label lblTitulo = new Label("MI SISTEMA");
+        Label lblTitulo = new Label("MI SISTEMA"); // <-- Cambia el nombre del menú aquí
         lblTitulo.setStyle("-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;");
 
-        // Botones del menú (en la hackatón solo cambias el texto del botón maestro)
+        // 1. CREAR BOTONES DEL MENÚ
         Button btnInicio = crearBotonMenu("Inicio");
-        Button btnMaestro = crearBotonMenu("Gestión de Productos");
+        Button btnMaestro = crearBotonMenu("Gestión de Productos"); // <-- Cambia el texto según tu tabla
+        // Puedes agregar otro botón aquí (ej: Button btnClientes = crearBotonMenu("Clientes");)
+        // OJO: Si agregas uno nuevo, también debes crear sus 4 archivos MVC:
+        //      Model (Cliente), DAO (ClienteDAO), View (ClienteView) y Controller (ClienteController).
 
-        // Navegación: al hacer clic, reemplazamos únicamente el panel central del BorderPane
+        // 2. DAR ACCIÓN A LOS BOTONES (intercambian solo el centro de la ventana)
         btnInicio.setOnAction(e -> root.setCenter(crearVistaInicio()));
-        btnMaestro.setOnAction(e -> root.setCenter(new CasoView())); // CasoView debe extender de VBox
+        btnMaestro.setOnAction(e -> root.setCenter(new CasoView()));
+        // Si creaste otro botón, enlázalo aquí: btnClientes.setOnAction(e -> root.setCenter(new ClienteView()));
 
+        // 3. AGREGAR LOS BOTONES A LA BARRA LATERAL (si creaste otro, añádelo al final de esta lista)
         menu.getChildren().addAll(lblTitulo, btnInicio, btnMaestro);
         return menu;
     }
 
-    /*** Método auxiliar para evitar repetir estilos en cada botón del menú lateral.*/
+    // Molde para no repetir el diseño en cada botón del menú
     private Button crearBotonMenu(String texto) {
         Button btn = new Button(texto);
-        btn.setMaxWidth(Double.MAX_VALUE); // Estira el botón al 100% del ancho del menú
+        btn.setMaxWidth(Double.MAX_VALUE); // Ocupa todo el ancho del menú
         btn.setPrefHeight(38);
         btn.setStyle("-fx-font-size: 14px; -fx-cursor: hand;");
         return btn;
     }
 
-    /*** Construye la pantalla de bienvenida que se muestra al iniciar o al pulsar "Inicio".*/
+    // Pantalla de portada al abrir la app o pulsar "Inicio"
     private VBox crearVistaInicio() {
         VBox inicio = new VBox(10);
-        inicio.setAlignment(Pos.CENTER); // Centra el contenido vertical y horizontalmente
+        inicio.setAlignment(Pos.CENTER);
         inicio.setStyle("-fx-background-color: #f4f4f4;");
 
         Label lblBienvenida = new Label("Bienvenido al Sistema de Gestión");
@@ -79,8 +83,7 @@ public class ProyectAplication extends Application {
         return inicio;
     }
 
-
-    /** Método main estándar de Java; launch() inicializa el entorno JavaFX y llama a start().*/
+    // Arranca JavaFX y llama automáticamente al método start()
     public static void main(String[] args) {
         launch(args);
     }
