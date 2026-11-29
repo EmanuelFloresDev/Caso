@@ -4,7 +4,7 @@ import emanuel.flores.lizarbe.proyect.model.Caso;
 import emanuel.flores.lizarbe.proyect.model.CasoDAO;
 import emanuel.flores.lizarbe.proyect.view.CasoView;
 import javafx.collections.FXCollections;
-import javafx.scene.control.Alert; // <-- 1. Importar Alert
+import javafx.scene.control.Alert;
 
 public class CasoController {
 
@@ -23,18 +23,20 @@ public class CasoController {
             if (seleccionado != null) {
                 idSeleccionado = seleccionado.getId();
                 view.txtProducto.setText(seleccionado.getProducto());
+                view.txtPrecio.setText(String.valueOf(seleccionado.getPrecio())); // <-- Cargar precio
                 view.cbCategoria.setValue(seleccionado.getCategoria());
-                if ("Nacioanl".equals(seleccionado.getProveedor())) {
-                    view.rbAlta.setSelected(true);
+
+                if ("Nacional".equals(seleccionado.getProveedor())) { // <-- Corregido "Nacional"
+                    view.rbNacional.setSelected(true);
                 } else {
-                    view.rbNormal.setSelected(true);
+                    view.rbExtranjero.setSelected(true);
                 }
             }
         });
 
-        // Botón Registrar con validación
+        // Botón Registrar
         view.btnRegistrar.setOnAction(e -> {
-            if (!validarCampos()) return; // <-- 2. Si falta algún campo, frena aquí y muestra la alerta
+            if (!validarCampos()) return;
 
             Caso c = obtenerDatosFormulario();
             dao.insertar(c);
@@ -42,7 +44,7 @@ public class CasoController {
             limpiar();
         });
 
-        // Botón Modificar (también validado)
+        // Botón Modificar
         view.btnModificar.setOnAction(e -> {
             if (!validarCampos()) return;
 
@@ -53,43 +55,52 @@ public class CasoController {
             limpiar();
         });
 
+        // Botón Eliminar (lógico)
         view.btnEliminar.setOnAction(e -> {
             dao.eliminarLogico(idSeleccionado);
             cargarTabla();
             limpiar();
         });
 
+        // Botón Limpiar
         view.btnLimpiar.setOnAction(e -> limpiar());
     }
 
-    // 3. Método estándar para validar cada tipo de control
     private boolean validarCampos() {
-        // Validar TextField (trim() evita que pasen puros espacios en blanco)
         if (view.txtProducto.getText() == null || view.txtProducto.getText().trim().isEmpty()) {
-            mostrarAlerta("El campo Nombre está vacío.");
+            mostrarAlerta("El campo Producto está vacío.");
             return false;
         }
 
-        // Validar ComboBox
+        // Validar que el precio no esté vacío y sea un número válido
+        if (view.txtPrecio.getText() == null || view.txtPrecio.getText().trim().isEmpty()) {
+            mostrarAlerta("El campo Precio está vacío.");
+            return false;
+        }
+        try {
+            Double.parseDouble(view.txtPrecio.getText().trim());
+        } catch (NumberFormatException e) {
+            mostrarAlerta("El Precio debe ser un número válido (ej: 5.50).");
+            return false;
+        }
+
         if (view.cbCategoria.getValue() == null) {
             mostrarAlerta("Debe seleccionar una Categoría.");
             return false;
         }
 
-        // Validar RadioButton (ToggleGroup)
         if (view.grupoProveedor.getSelectedToggle() == null) {
-            mostrarAlerta("Debe seleccionar una Prioridad.");
+            mostrarAlerta("Debe seleccionar un Proveedor.");
             return false;
         }
 
-        return true; // Todo completo
+        return true;
     }
 
-    // 4. Ventanita emergente estándar de JavaFX
     private void mostrarAlerta(String mensaje) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Campos incompletos");
-        alert.setHeaderText(null); // Quita el encabezado extra para que se vea más limpia
+        alert.setHeaderText(null);
         alert.setContentText(mensaje);
         alert.showAndWait();
     }
@@ -97,8 +108,9 @@ public class CasoController {
     private Caso obtenerDatosFormulario() {
         Caso c = new Caso();
         c.setProducto(view.txtProducto.getText().trim());
+        c.setPrecio(Double.parseDouble(view.txtPrecio.getText().trim())); // <-- Guardar precio
         c.setCategoria(view.cbCategoria.getValue());
-        c.setProveedor(view.rbAlta.isSelected() ? "Nacional" : "Extranjero");
+        c.setProveedor(view.rbNacional.isSelected() ? "Nacional" : "Extranjero");
         return c;
     }
 
@@ -109,8 +121,9 @@ public class CasoController {
     private void limpiar() {
         idSeleccionado = 0;
         view.txtProducto.clear();
+        view.txtPrecio.clear(); // <-- Limpiar precio
         view.cbCategoria.setValue(null);
-        view.rbNormal.setSelected(true);
+        view.rbExtranjero.setSelected(true);
         view.tabla.getSelectionModel().clearSelection();
     }
 }

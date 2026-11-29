@@ -79,6 +79,7 @@ public class ProyectAplication extends Application {
         return inicio;
     }
 
+
     /** Método main estándar de Java; launch() inicializa el entorno JavaFX y llama a start().*/
     public static void main(String[] args) {
         launch(args);

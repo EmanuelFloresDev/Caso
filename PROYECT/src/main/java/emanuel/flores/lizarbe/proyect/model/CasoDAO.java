@@ -19,6 +19,7 @@ public class CasoDAO {
                 Caso c = new Caso();
                 c.setId(rs.getInt("id"));
                 c.setProducto(rs.getString("producto"));
+                c.setPrecio(rs.getDouble("precio"));
                 c.setCategoria(rs.getString("categoria"));
                 c.setProveedor(rs.getString("proveedor"));
                 c.setEstado(rs.getString("estado"));
@@ -30,33 +31,35 @@ public class CasoDAO {
         return lista;
     }
 
-    // 2. INSERTAR
+    // 2. INSERTAR (corregido con 4 '?' para producto, precio, categoria y proveedor)
     public void insertar(Caso c) {
-        String sql = "INSERT INTO caso (producto, categoria, proveedor, estado) VALUES (?, ?, ?, 'A')";
+        String sql = "INSERT INTO caso (producto, precio, categoria, proveedor, estado) VALUES (?, ?, ?, ?, 'A')";
 
         try (Connection cn = Conexion.getConnection();
              PreparedStatement ps = cn.prepareStatement(sql)) {
 
             ps.setString(1, c.getProducto());
-            ps.setString(2, c.getCategoria());
-            ps.setString(3, c.getProveedor());
+            ps.setDouble(2, c.getPrecio());
+            ps.setString(3, c.getCategoria());
+            ps.setString(4, c.getProveedor());
             ps.executeUpdate();
         } catch (SQLException e) {
             System.err.println("Error al insertar: " + e.getMessage());
         }
     }
 
-    // 3. MODIFICAR
+    // 3. MODIFICAR (corregido incluyendo precio = ?)
     public void actualizar(Caso c) {
-        String sql = "UPDATE caso SET producto = ?, categoria = ?, proveedor = ? WHERE id = ?";
+        String sql = "UPDATE caso SET producto = ?, precio = ?, categoria = ?, proveedor = ? WHERE id = ?";
 
         try (Connection cn = Conexion.getConnection();
              PreparedStatement ps = cn.prepareStatement(sql)) {
 
             ps.setString(1, c.getProducto());
-            ps.setString(2, c.getCategoria());
-            ps.setString(3, c.getProveedor());
-            ps.setInt(4, c.getId());
+            ps.setDouble(2, c.getPrecio());
+            ps.setString(3, c.getCategoria());
+            ps.setString(4, c.getProveedor());
+            ps.setInt(5, c.getId());
             ps.executeUpdate();
         } catch (SQLException e) {
             System.err.println("Error al actualizar: " + e.getMessage());

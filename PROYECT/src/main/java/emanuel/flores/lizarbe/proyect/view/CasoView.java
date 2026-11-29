@@ -10,11 +10,11 @@ import javafx.scene.layout.VBox;
 
 public class CasoView extends VBox {
 
-    // Controles públicos para que el Controller los lea y manipule fácilmente
     public TextField txtProducto = new TextField();
+    public TextField txtPrecio = new TextField(); // <-- 1. Campo para el precio
     public ComboBox<String> cbCategoria = new ComboBox<>();
-    public RadioButton rbAlta = new RadioButton("Nacional");
-    public RadioButton rbNormal = new RadioButton("Extranjero");
+    public RadioButton rbNacional = new RadioButton("Nacional");
+    public RadioButton rbExtranjero = new RadioButton("Extranjero");
     public ToggleGroup grupoProveedor = new ToggleGroup();
 
     public Button btnRegistrar = new Button("Registrar");
@@ -27,34 +27,37 @@ public class CasoView extends VBox {
     public CasoView() {
         setSpacing(12);
         setPadding(new Insets(25));
-        setStyle("-fx-background-color: #f4f4f4;");
+        setStyle("-fx-background-color: #ffffff;");
 
         Label lblTitulo = new Label("REGISTRO DE PRODUCTOS");
         lblTitulo.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
 
-        // 1. TextField
+        // 1. TextFields
         txtProducto.setPromptText("Nombre del producto");
+        txtPrecio.setPromptText("Precio (ej: 5.50)"); // <-- Placeholder
 
         // 2. ComboBox
         cbCategoria.getItems().addAll("Electrónico", "Limpieza", "Ropa");
         cbCategoria.setPromptText("Seleccione categoría");
         cbCategoria.setMaxWidth(Double.MAX_VALUE);
 
-        // 3. RadioButton (agrupados para elegir solo uno)
-        rbAlta.setToggleGroup(grupoProveedor);
-        rbNormal.setToggleGroup(grupoProveedor);
-        rbNormal.setSelected(true);
-        HBox boxRadios = new HBox(15, new Label("Proveedor:"), rbNormal, rbAlta);
+        // 3. RadioButton
+        rbNacional.setToggleGroup(grupoProveedor);
+        rbExtranjero.setToggleGroup(grupoProveedor);
+        rbExtranjero.setSelected(true);
+        HBox boxRadios = new HBox(15, new Label("Proveedor:"), rbExtranjero, rbNacional);
 
-        // Botones del CRUD
         HBox boxBotones = new HBox(10, btnRegistrar, btnModificar, btnEliminar, btnLimpiar);
 
-        // Configurar columnas del TableView (el texto debe coincidir con los atributos de Caso.java)
+        // Columnas del TableView
         TableColumn<Caso, Integer> colId = new TableColumn<>("ID");
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
 
         TableColumn<Caso, String> colProducto = new TableColumn<>("Nombre del Producto");
         colProducto.setCellValueFactory(new PropertyValueFactory<>("producto"));
+
+        TableColumn<Caso, Double> colPrecio = new TableColumn<>("Precio"); // <-- Tipo Double
+        colPrecio.setCellValueFactory(new PropertyValueFactory<>("precio"));
 
         TableColumn<Caso, String> colCategoria = new TableColumn<>("Categoría");
         colCategoria.setCellValueFactory(new PropertyValueFactory<>("categoria"));
@@ -62,12 +65,13 @@ public class CasoView extends VBox {
         TableColumn<Caso, String> colProveedor = new TableColumn<>("Proveedor");
         colProveedor.setCellValueFactory(new PropertyValueFactory<>("proveedor"));
 
-        tabla.getColumns().addAll(colId, colProducto, colCategoria, colProveedor);
+        // <-- 2. Faltaba agregar colPrecio aquí
+        tabla.getColumns().addAll(colId, colProducto, colPrecio, colCategoria, colProveedor);
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        getChildren().addAll(lblTitulo, txtProducto, cbCategoria, boxRadios, boxBotones, tabla);
+        // <-- 3. Faltaba agregar txtPrecio aquí
+        getChildren().addAll(lblTitulo, txtProducto, txtPrecio, cbCategoria, boxRadios, boxBotones, tabla);
 
-        // Enlazar esta vista con su controlador
         new CasoController(this);
     }
 }

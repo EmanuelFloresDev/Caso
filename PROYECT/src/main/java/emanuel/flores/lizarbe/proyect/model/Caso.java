@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 public class Caso {
     private int id;
     private String producto;      // TextField
+    private double precio;        // TextField
     private String categoria;   // ComboBox
     private String proveedor;   // RadioButton
     private String estado;      // 'A' = Activo, 'I' = Inactivo (Eliminado lógico)
